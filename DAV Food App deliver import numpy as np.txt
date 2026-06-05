@@ -1,0 +1,304 @@
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+import random
+import time
+
+print("🍔 ADVANCED FOOD DELIVERY ANALYTICS SYSTEM")
+print("=" * 80)
+
+# ================= OTP SECURITY =================
+otp = random.randint(1000, 9999)
+
+print("\n🔐 OTP VERIFICATION SYSTEM")
+print(f"📱 Generated OTP (Demo): {otp}")
+
+print("⏳ OTP Valid For 15 Seconds")
+for i in range(15, 0, -1):
+    print(f"⏰ Time Remaining: {i} Seconds", end="\r")
+    time.sleep(1)
+
+user_otp = int(input("\n\n🔑 Enter OTP: "))
+
+if user_otp != otp:
+    print("❌ Invalid OTP! Access Denied")
+    exit()
+
+print("✅ OTP Verification Successful")
+print("🎉 Welcome To Advanced Food Delivery Analytics System")
+
+# ================= MENU =================
+menu = {
+    1: ("Pizza 🍕", 250),
+    2: ("Burger 🍔", 150),
+    3: ("Biryani 🍛", 220),
+    4: ("Pasta 🍝", 180),
+    5: ("Sandwich 🥪", 120)
+}
+
+print("\n📋 FOOD MENU")
+print("-" * 40)
+
+for k, v in menu.items():
+    print(f"{k}. {v[0]} - ₹{v[1]}")
+
+# ================= CUSTOMER DETAILS =================
+customer = input("\n👤 Enter Customer Name: ")
+
+print(f"\n🎉 Welcome {customer}!")
+print("😊 Thank You For Choosing Our Food Delivery Service")
+print("🚀 Your Order Process Has Started")
+
+food_type = input("\n🥗 Select Food Type (Veg / Non-Veg): ").lower()
+
+if food_type == "veg":
+    print("✅ Vegetarian Food Selected")
+elif food_type == "non-veg":
+    print("🍗 Non-Vegetarian Food Selected")
+else:
+    print("⚠️ Invalid Input - Default Set To Veg")
+    food_type = "veg"
+
+choice = int(input("\n🍽️ Select Food Item (1-5): "))
+food_item, price = menu.get(choice, ("Pizza 🍕", 250))
+
+print(f"✅ {food_item} Selected Successfully")
+
+quantity = int(input("📦 Enter Quantity (1-10): "))
+
+if quantity < 1 or quantity > 10:
+    print("⚠️ Invalid Quantity - Default Set To 1")
+    quantity = 1
+
+print(f"✅ Quantity Added: {quantity}")
+
+location = input("📍 Location (City/Suburban/Outskirts): ").lower()
+distance = float(input("🚚 Delivery Distance (km): "))
+peak = input("⏰ Peak Time? (yes/no): ").lower()
+
+# ================= OFFER =================
+discount = 0
+
+if quantity >= 5:
+    discount = 0.10
+    offer = "🎁 Bulk Order Offer (10%)"
+elif food_type == "non-veg":
+    discount = 0.05
+    offer = "🔥 Non-Veg Combo Offer (5%)"
+else:
+    offer = "No Offer"
+
+# ================= BILL =================
+amount = price * quantity
+discount_amount = amount * discount
+final_amount = amount - discount_amount
+
+print("\n🧾 BILL DETAILS")
+print("-" * 40)
+print(f"🍽️ Food Item      : {food_item}")
+print(f"📦 Quantity       : {quantity}")
+print(f"💰 Original Amount: ₹{amount:.2f}")
+print(f"🎁 Discount       : ₹{discount_amount:.2f}")
+print(f"💳 Final Amount   : ₹{final_amount:.2f}")
+print(f"🎉 Offer Applied  : {offer}")
+
+# ================= PAYMENT =================
+payment = input("\n💳 Payment Mode (Cash/Card): ").lower()
+
+if payment == "card":
+
+    card_type = input("💳 Debit Card / Credit Card: ")
+
+    card_no = input("🔢 Enter Last 4 Digits Of Card: ")
+
+    print("\n🔄 Processing Transaction...")
+
+    for i in range(5):
+        print("💰 Processing" + "." * (i + 1))
+        time.sleep(1)
+
+    print("✅ Transaction Successful")
+    print(f"💳 ₹{final_amount:.2f} Debited Successfully")
+    print("🧾 Transaction ID :", random.randint(100000, 999999))
+
+else:
+    print("💵 Cash On Delivery Selected")
+
+# ================= FEEDBACK =================
+feedback = input("\n⭐ Rate Our Service (1-5): ")
+
+print("🙏 Thank You For Your Feedback")
+
+# ================= ORDER SUMMARY =================
+print("\n📋 ORDER SUMMARY")
+print("-" * 40)
+print("👤 Customer :", customer)
+print("🍽️ Food Item :", food_item)
+print("📦 Quantity :", quantity)
+print("📍 Location :", location)
+print("🚚 Distance :", distance, "km")
+
+# ================= DELIVERY FUNCTION =================
+def get_data(app):
+    print(f"\n🚚 Enter Delivery Data For {app}")
+
+    data = []
+
+    for i in range(quantity):
+
+        prep_time = float(
+            input(f"🍳 Order {i+1} Preparation Time (min): ")
+        )
+
+        traffic = 1.2 if location == "outskirts" else 1.0
+        peak_factor = 1.3 if peak == "yes" else 1.0
+        veg_factor = 1.1 if food_type == "non-veg" else 1.0
+
+        total_time = (
+            prep_time *
+            traffic *
+            peak_factor *
+            veg_factor
+        ) + distance * 0.7
+
+        data.append(total_time)
+
+    return np.array(data)
+
+# ================= DATA COLLECTION =================
+swiggy = get_data("Swiggy 🟠")
+zomato = get_data("Zomato 🔴")
+dominos = get_data("Dominos 🔵")
+
+# ================= MEAN VALUES =================
+means = {
+    "Swiggy 🟠": np.mean(swiggy),
+    "Zomato 🔴": np.mean(zomato),
+    "Dominos 🔵": np.mean(dominos)
+}
+
+best_app = min(means, key=means.get)
+
+# ================= T-TEST =================
+t1, p1 = stats.ttest_ind(swiggy, zomato)
+t2, p2 = stats.ttest_ind(swiggy, dominos)
+t3, p3 = stats.ttest_ind(zomato, dominos)
+
+# ================= DELIVERY DETAILS =================
+company_id = "FDA" + str(random.randint(1000, 9999))
+delivery_id = "DEL" + str(random.randint(10000, 99999))
+
+print("\n🚚 DELIVERY ASSIGNMENT")
+print("-" * 40)
+print("🏢 Delivery Company ID :", company_id)
+print("🆔 Delivery Person ID  :", delivery_id)
+
+# ================= FINAL REPORT =================
+print("\n" + "=" * 80)
+print("📊 FINAL DELIVERY ANALYTICS REPORT")
+print("=" * 80)
+
+print(f"\n👤 Customer : {customer}")
+print(f"🍽️ Food Item : {food_item}")
+
+print("\n📊 MEAN DELIVERY TIME ANALYSIS")
+print("-" * 40)
+
+for app, mean in means.items():
+    print(f"{app} ➜ {mean:.2f} Minutes")
+
+print(f"\n🏆 BEST DELIVERY APP : {best_app}")
+
+print("\n📉 P-VALUES")
+print(f"Swiggy vs Zomato  : {p1:.4f}")
+print(f"Swiggy vs Dominos : {p2:.4f}")
+print(f"Zomato vs Dominos : {p3:.4f}")
+
+alpha = 0.05
+
+if p1 < alpha or p2 < alpha or p3 < alpha:
+    print("\n📢 RESULT : Significant Difference Found")
+else:
+    print("\n📢 RESULT : No Significant Difference Found")
+
+# ================= ORDER TRACKING =================
+print("\n📦 LIVE ORDER TRACKING")
+print("-" * 40)
+
+tracking = [
+    "✅ Order Received",
+    "👨‍🍳 Food Preparation Started",
+    "📦 Food Packed",
+    "🚚 Delivery Partner Assigned",
+    "🛵 Out For Delivery",
+    "🎉 Delivered Successfully"
+]
+
+for step in tracking:
+    print(step)
+    time.sleep(1)
+
+# ================= GRAPHS =================
+plt.figure(figsize=(16, 5))
+
+# Box Plot
+plt.subplot(1, 4, 1)
+plt.boxplot(
+    [swiggy, zomato, dominos],
+    labels=["Swiggy", "Zomato", "Dominos"]
+)
+plt.title("Delivery Spread")
+plt.grid(True)
+
+# Bar Graph
+plt.subplot(1, 4, 2)
+plt.bar(means.keys(), means.values())
+plt.title("Average Delivery Time")
+plt.xticks(rotation=20)
+plt.grid(axis='y')
+
+# Trend Graph
+plt.subplot(1, 4, 3)
+plt.plot(swiggy, marker='o', label='Swiggy')
+plt.plot(zomato, marker='o', label='Zomato')
+plt.plot(dominos, marker='o', label='Dominos')
+plt.title("Trend Analysis")
+plt.legend()
+plt.grid(True)
+
+# Mean Mapping Graph
+plt.subplot(1, 4, 4)
+
+apps = list(means.keys())
+values = list(means.values())
+
+plt.plot(apps, values, marker='o', linewidth=3)
+
+for i, val in enumerate(values):
+    plt.text(i, val + 0.2, f"{val:.2f}")
+
+plt.title("Mean Mapping")
+plt.grid(True)
+
+plt.tight_layout()
+plt.show()
+
+# ================= COMPLETION MESSAGE =================
+print("\n" + "=" * 80)
+print("🎉 ORDER COMPLETED SUCCESSFULLY")
+print("=" * 80)
+
+print(f"👤 Customer Name : {customer}")
+print(f"🍽️ Ordered Item : {food_item}")
+print(f"📦 Quantity : {quantity}")
+print(f"💰 Amount Paid : ₹{final_amount:.2f}")
+print(f"🏆 Best Delivery App : {best_app}")
+
+print("\n🚚 Delivery Completed Successfully")
+print("❤️ Thank You For Choosing Our Service")
+print("🌟 We Appreciate Your Trust")
+print("🍔 Hope You Enjoyed Your Meal")
+print("🚀 See You In Your Next Order")
+print("👋 Have A Wonderful Day!")
+
+print("\n🎯 ANALYTICS SYSTEM COMPLETED SUCCESSFULLY ✔")
